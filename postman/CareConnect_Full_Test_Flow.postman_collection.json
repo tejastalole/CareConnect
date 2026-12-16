@@ -1,0 +1,169 @@
+{
+  "info": {
+    "name": "CareConnect API - Full Test Flow",
+    "description": "Import into Postman. Use synthetic data only.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "patient_token",
+      "value": ""
+    },
+    {
+      "key": "doctor_token",
+      "value": ""
+    },
+    {
+      "key": "doctor_id",
+      "value": "1"
+    },
+    {
+      "key": "patient_id",
+      "value": "1"
+    },
+    {
+      "key": "appointment_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Register patient",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\":\"Demo Patient\",\n  \"email\":\"demo.patient@example.com\",\n  \"phone\":\"9999999999\",\n  \"password\":\"StrongPass123\"\n}"
+        },
+        "url": "{{base_url}}/auth/register"
+      }
+    },
+    {
+      "name": "2. Login patient",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if(pm.response.code===200) pm.collectionVariables.set('patient_token',pm.response.json().access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "demo.patient@example.com"
+            },
+            {
+              "key": "password",
+              "value": "StrongPass123"
+            }
+          ]
+        },
+        "url": "{{base_url}}/auth/login"
+      }
+    },
+    {
+      "name": "3. My profile",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patient_token}}"
+            }
+          ]
+        },
+        "url": "{{base_url}}/users/me"
+      }
+    },
+    {
+      "name": "4. List doctors",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/doctors"
+      }
+    },
+    {
+      "name": "5. Book appointment",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patient_token}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doctor_id\": {{doctor_id}},\n  \"scheduled_at\":\"2027-01-20T10:30:00\",\n  \"reason\":\"General consultation\"\n}"
+        },
+        "url": "{{base_url}}/appointments"
+      }
+    },
+    {
+      "name": "6. List my appointments",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patient_token}}"
+            }
+          ]
+        },
+        "url": "{{base_url}}/appointments"
+      }
+    },
+    {
+      "name": "7. My medical records",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patient_token}}"
+            }
+          ]
+        },
+        "url": "{{base_url}}/medical-records/me"
+      }
+    }
+  ]
+}
